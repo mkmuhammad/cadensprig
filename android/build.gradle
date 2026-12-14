@@ -1,0 +1,35 @@
+def googleMavenMirror = gradle.ext.tunecastGoogleMavenMirror
+
+def addGoogleMavenMirror = { handler ->
+    if (googleMavenMirror) {
+        handler.maven {
+            name = "TunecastGoogleMavenMirror"
+            url = uri(googleMavenMirror)
+            content {
+                includeGroupByRegex("(com\\.android|androidx|com\\.google\\.android|com\\.google\\.testing\\.platform)(\\..*)?")
+            }
+        }
+    }
+}
+
+allprojects {
+    // Older Flutter plugins declare their own Gradle buildscript classpath.
+    addGoogleMavenMirror(buildscript.repositories)
+    addGoogleMavenMirror(repositories)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = '../build'
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(':app')
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.layout.buildDirectory
+}
